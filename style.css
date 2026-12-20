@@ -1,0 +1,146 @@
+/* Layout: katalog satu kolom di HP, grid kartu di desktop. Tema cyberpunk gelap, neon biru dan ungu. */
+:root, :root[data-tema="pagi"] {
+  --bg: #0e1d15; --bg-rgb: 14,29,21;
+  --panel: #14281c; --panel-2: #1a3524; --line: #2b5a3c;
+  --fg: #eafff1; --muted: #9cc5ab;
+  --blue: #8df5b5; --blue-rgb: 141,245,181;
+  --purple: #3fcf8a; --purple-rgb: 63,207,138;
+  --ok: #b6ffd2; --on-accent: #06140c;
+  --font-display: "Orbitron", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --bg-image: none; /* isi dengan url("assets/background/bg.jpg") untuk latar dari Canva */
+  color-scheme: dark;
+}
+/* Siang (11.00 sampai 14.59): oranye panas */
+:root[data-tema="siang"] {
+  --bg: #1f1208; --bg-rgb: 31,18,8;
+  --panel: #2a190c; --panel-2: #352010; --line: #6b3d17;
+  --fg: #fff1e3; --muted: #d4a77d;
+  --blue: #ffa940; --blue-rgb: 255,169,64;
+  --purple: #ff6b1a; --purple-rgb: 255,107,26;
+  --ok: #ffd08a; --on-accent: #1a0d03;
+}
+/* Sore (15.00 sampai 21.59): kuning senja */
+:root[data-tema="sore"] {
+  --bg: #1c1709; --bg-rgb: 28,23,9;
+  --panel: #261e0c; --panel-2: #30260f; --line: #665218;
+  --fg: #fff8e0; --muted: #cdbd86;
+  --blue: #ffd84d; --blue-rgb: 255,216,77;
+  --purple: #ff8aa5; --purple-rgb: 255,138,165;
+  --ok: #ffe99a; --on-accent: #1a1405;
+}
+/* Malam (22.00 sampai 05.59): hitam dan abu-abu */
+:root[data-tema="malam"] {
+  --bg: #08080a; --bg-rgb: 8,8,10;
+  --panel: #101114; --panel-2: #17181c; --line: #2a2c33;
+  --fg: #eceef2; --muted: #8c9099;
+  --blue: #c9ccd3; --blue-rgb: 201,204,211;
+  --purple: #6f7480; --purple-rgb: 111,116,128;
+  --ok: #e6e8ee; --on-accent: #08080a;
+}
+body { transition: background-color .6s, color .6s; }
+.tema-btn { font: 700 14px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
+.tema-btn:hover { color: var(--fg); border-color: var(--blue); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 500 17px/1.5 var(--font-body);
+  background-image: var(--bg-image); background-size: cover; background-attachment: fixed;
+}
+.grid-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(var(--purple-rgb),.28), transparent 60%),
+    radial-gradient(50rem 28rem at -10% 10%, rgba(var(--blue-rgb),.20), transparent 60%),
+    linear-gradient(rgba(var(--blue-rgb),.05) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(var(--purple-rgb),.05) 1px, transparent 1px) 0 0 / 44px 44px;
+}
+.wrap {
+  width: 100%; max-width: 1080px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+a { color: var(--blue); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(var(--bg-rgb),.88); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); margin-right: auto; }
+.logo-mark { font: 800 14px var(--font-display); padding: 6px 8px; color: var(--on-accent); background: linear-gradient(135deg, var(--blue), var(--purple)); clip-path: polygon(0 0, 100% 0, 100% 70%, 78% 100%, 0 100%); }
+.logo-text { font: 800 15px var(--font-display); letter-spacing: .12em; }
+.logo-text b { color: var(--blue); font-weight: 800; }
+.nav { display: flex; gap: 4px; }
+.nav a { color: var(--muted); text-decoration: none; padding: 6px 10px; font-weight: 600; letter-spacing: .04em; }
+.nav a:hover, .nav a.on { color: var(--fg); }
+
+.btn { display: inline-block; font: 700 15px var(--font-body); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 9px 16px; border: 1px solid var(--blue); color: var(--fg); background: rgba(var(--blue-rgb),.08); cursor: pointer; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.btn:hover { background: rgba(var(--blue-rgb),.2); }
+.btn-solid { background: linear-gradient(135deg, var(--blue), var(--purple)); color: var(--on-accent); border-color: transparent; }
+.btn-solid:hover { filter: brightness(1.1); background: linear-gradient(135deg, var(--blue), var(--purple)); }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+
+.hero { padding-block: 48px 28px; }
+.eyebrow { margin: 0 0 10px; color: var(--purple); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; font-size: 14px; }
+h1 { margin: 0; font: 800 clamp(1.7rem, 6vw, 3rem)/1.15 var(--font-display); text-wrap: balance; }
+.neon { color: var(--blue); text-shadow: 0 0 18px rgba(var(--blue-rgb),.55); }
+.lead { max-width: 60ch; color: var(--muted); font-size: 1.1rem; margin: 14px 0 22px; }
+.search input { width: 100%; max-width: 560px; padding: 14px 16px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); font: 500 17px var(--font-body); }
+.search input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(var(--blue-rgb),.18); }
+
+.block { padding-block: 22px; }
+h2 { margin: 0 0 14px; font: 800 1.05rem var(--font-display); letter-spacing: .14em; text-transform: uppercase; }
+h2::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 10px; background: var(--purple); box-shadow: 0 0 10px var(--purple); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 600 15px var(--font-body); color: var(--muted); background: var(--panel); border: 1px solid var(--line); padding: 7px 14px; cursor: pointer; }
+.chip:hover { color: var(--fg); border-color: var(--purple); }
+.chip[aria-pressed="true"] { color: var(--on-accent); background: var(--blue); border-color: var(--blue); }
+.chip small { opacity: .7; margin-left: 6px; }
+
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.card { min-width: 0; position: relative; padding: 16px; background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, transform .2s; }
+.card:hover { border-color: var(--blue); transform: translateY(-2px); }
+.card h3 { margin: 0; font: 800 1rem var(--font-display); overflow-wrap: anywhere; }
+.card p { margin: 0; color: var(--muted); }
+.tag { align-self: flex-start; font: 700 12px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--purple); border: 1px solid var(--purple); padding: 2px 8px; }
+.card .btn { margin-top: auto; align-self: flex-start; }
+.empty { color: var(--muted); border: 1px dashed var(--line); padding: 18px; }
+
+.profile { margin-block: 26px; padding: 22px 18px; background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--blue); box-shadow: 0 0 30px rgba(var(--blue-rgb),.12); }
+.profile h2::before { display: none; }
+.p-head { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.p-logo { width: 64px; height: 64px; display: grid; place-items: center; font: 800 22px var(--font-display); color: var(--on-accent); background: linear-gradient(135deg, var(--blue), var(--purple)); clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%); }
+.p-head h2 { margin: 0; font-size: 1.3rem; letter-spacing: .06em; overflow-wrap: anywhere; }
+.meta { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin: 16px 0; }
+.meta div { min-width: 0; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); }
+.meta dt { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.meta dd { margin: 2px 0 0; font-weight: 600; }
+.stars { color: var(--line); letter-spacing: 3px; }
+.ok { color: var(--ok); }
+.profile ul { padding-left: 1.2rem; }
+.profile li { margin-block: 4px; }
+.back { margin-bottom: 14px; }
+
+.foot { margin-top: 40px; border-top: 1px solid var(--line); padding-block: 18px; padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); color: var(--muted); }
+.foot-in { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .neon { animation: pulse 4s ease-in-out infinite; }
+  @keyframes pulse { 50% { text-shadow: 0 0 28px rgba(var(--purple-rgb),.7); } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .card { transition: none; } }
+@media (max-width: 520px) { .nav { order: 3; width: 100%; } .nav a { padding-left: 0; } }
+
+/* Header ringkas di HP: baris 1 logo + tombol, baris 2 menu */
+@media (max-width: 560px) {
+  .top-in { gap: 6px 8px; flex-wrap: wrap; }
+  .logo-text { font-size: 13px; letter-spacing: .08em; }
+  .top-in .btn, .tema-btn { font-size: 12px; padding: 6px 10px; letter-spacing: .04em; }
+  .nav { order: 3; width: 100%; gap: 0; margin-left: -10px; }
+  .nav a { padding: 6px 8px; }
+}
+
+.logo-img { display: block; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); }
+@media (max-width: 430px) { .logo-text .sv { display: none; } }

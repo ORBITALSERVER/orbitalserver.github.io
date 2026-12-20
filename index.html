@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBITAL SERVER</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Katalog proyek pemrograman, AI, bot, script, dan tools dengan tema gelap yang berubah otomatis: hijau muda di siang hari, hitam abu-abu di malam hari. Pengunjung mencari proyek, memilih kategori, membuka profil proyek, lalu bergabung ke komunitas Discord untuk mengambil resource. Mirip katalog repositori ala GitHub.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;500;600&display=swap">
+<link rel="icon" type="image/png" href="assets/images/favicon.png">
+<link rel="stylesheet" href="style.css?v=5">
+<script src="tema.js?v=5"></script>
+</head>
+<body>
+<div class="grid-bg" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="#beranda" data-nav="beranda"><img class="logo-img" src="assets/images/logo-mark.png" width="38" height="38" alt=""><span class="logo-text">ORBITAL<b class="sv"> SERVER</b></span></a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#beranda" data-nav="beranda">Beranda</a>
+      <a href="#kategori" data-nav="kategori">Kategori</a>
+      <a href="#terbaru" data-nav="terbaru">Terbaru</a>
+    </nav>
+    <button class="tema-btn" id="tema-btn" type="button" aria-label="Ganti tema">Otomatis</button>
+    <a class="btn btn-ghost js-discord" href="#" target="_blank" rel="noopener">Discord</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="beranda" class="hero">
+    <p class="eyebrow">Katalog proyek digital</p>
+    <h1>Temukan <span class="neon">proyek, bot, dan tools</span> buatan komunitas.</h1>
+    <p class="lead">Lihat profil tiap proyek, pelajari fungsinya, lalu ambil resource-nya lewat komunitas Discord. Tanpa login, tanpa daftar.</p>
+    <form class="search" role="search" onsubmit="return false">
+      <label class="sr" for="cari">Cari proyek</label>
+      <input id="cari" type="search" placeholder="Cari proyek, bot, atau tools..." autocomplete="off">
+    </form>
+  </section>
+
+  <section id="kategori" class="block" aria-labelledby="h-kat">
+    <h2 id="h-kat">Kategori</h2>
+    <div id="chips" class="chips" role="group" aria-label="Filter kategori"></div>
+  </section>
+
+  <section id="unggulan" class="block" aria-labelledby="h-ung">
+    <h2 id="h-ung">Proyek unggulan</h2>
+    <div id="featured" class="cards"></div>
+  </section>
+
+  <section id="terbaru" class="block" aria-labelledby="h-ter">
+    <h2 id="h-ter">Proyek terbaru</h2>
+    <div id="latest" class="cards"></div>
+  </section>
+
+  <section id="profil" class="profile" hidden aria-live="polite"></section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>ORBITAL SERVER &middot; katalog proyek komunitas</span>
+    <a class="js-discord" href="#" target="_blank" rel="noopener">Gabung Discord</a>
+  </div>
+</footer>
+<script src="script.js?v=5"></script>
+</body>
+</html>
