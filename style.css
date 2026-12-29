@@ -144,3 +144,58 @@ h2::before { content: ""; display: inline-block; width: 10px; height: 10px; marg
 
 .logo-img { display: block; width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--line); }
 @media (max-width: 430px) { .logo-text .sv { display: none; } }
+
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0e1d15; }
+@property --panel { syntax: "<color>"; inherits: true; initial-value: #14281c; }
+@property --panel-2 { syntax: "<color>"; inherits: true; initial-value: #1a3524; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #2b5a3c; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #eafff1; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #9cc5ab; }
+@property --blue { syntax: "<color>"; inherits: true; initial-value: #8df5b5; }
+@property --purple { syntax: "<color>"; inherits: true; initial-value: #3fcf8a; }
+@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #06140c; }
+:root { transition: --bg .9s, --panel .9s, --panel-2 .9s, --line .9s, --fg .9s, --muted .9s, --blue .9s, --purple .9s, --on-accent .9s; }
+body { transition: none; }
+.grid-bg { background:
+  radial-gradient(48rem 26rem at 90% 0, color-mix(in srgb, var(--purple) 22%, transparent), transparent 65%),
+  radial-gradient(40rem 26rem at -10% 45%, color-mix(in srgb, var(--blue) 13%, transparent), transparent 65%),
+  linear-gradient(color-mix(in srgb, var(--blue) 5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, color-mix(in srgb, var(--blue) 5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px; }
+/* OK-ORBITAL 1 */
+
+.top { background: color-mix(in srgb, var(--bg) 68%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent); }
+.search input, .card, .empty, .profile { background: color-mix(in srgb, var(--panel) 65%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 4px 16px; }
+.card, .profile { clip-path: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 8%, transparent); }
+.top-in .btn, .top-in .tema-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; clip-path: none; border-radius: 3px 12px; color: var(--fg); border: 1px solid color-mix(in srgb, var(--blue) 60%, transparent); background: color-mix(in srgb, var(--blue) 9%, transparent); box-shadow: 0 0 12px color-mix(in srgb, var(--blue) 22%, transparent); transition: transform .15s, box-shadow .25s; }
+.top-in .btn:hover, .top-in .tema-btn:hover { box-shadow: 0 0 18px color-mix(in srgb, var(--blue) 45%, transparent); }
+.top-in .btn:active, .top-in .tema-btn:active { transform: scale(.95); }
+.neon { animation: none; text-shadow: 0 0 20px color-mix(in srgb, var(--blue) 40%, transparent); }
+.search input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 25%, transparent); }
+/* OK-ORBITAL 2 */
+
+.hero { padding-block: 40px 24px; }
+.eyebrow { font-size: 13px; letter-spacing: .14em; margin-bottom: 14px; }
+h1 { font-size: clamp(1.85rem, 7.5vw, 3rem); line-height: 1.2; }
+.lead { font-size: 1.125rem; line-height: 1.65; margin: 18px 0 26px; max-width: 46ch; }
+.search input { min-height: 54px; font-size: 17px; }
+.block { padding-block: 28px; }
+h2 { margin-bottom: 18px; letter-spacing: .1em; }
+section[id] { scroll-margin-top: 112px; }
+.nav a { font-size: 17px; padding-block: 8px; border-bottom: 2px solid transparent; }
+.nav a.on { border-bottom-color: var(--blue); }
+.chips { gap: 10px; }
+.chip { min-height: 46px; border-radius: 3px 12px; background: color-mix(in srgb, var(--panel) 70%, transparent); transition: transform .18s, box-shadow .18s; }
+.chip[aria-pressed="true"] { background: var(--blue); box-shadow: 0 0 16px color-mix(in srgb, var(--blue) 35%, transparent); }
+.chip:active { transform: scale(.95); }
+.cards { gap: 16px; }
+.card { padding: 20px; gap: 10px; transition: transform .2s, box-shadow .2s; }
+.card h3 { font-size: 1.05rem; line-height: 1.35; }
+.card:active { transform: scale(.98); box-shadow: 0 0 22px color-mix(in srgb, var(--blue) 30%, transparent); }
+@media (hover: hover) { .card:hover, .chip:hover { transform: translateY(-3px); box-shadow: 0 8px 22px color-mix(in srgb, var(--blue) 20%, transparent); } }
+@media (max-width: 520px) {
+  .chips { display: grid; grid-template-columns: 1fr 1fr; }
+  .chip { display: flex; justify-content: space-between; align-items: center; text-align: left; }
+  .chip:first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { :root, .card, .chip, .top-in .btn, .top-in .tema-btn { transition: none; } }
+/* OK-ORBITAL 3 */
