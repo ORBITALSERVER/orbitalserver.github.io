@@ -121,6 +121,12 @@ const m=new THREE.Mesh(new THREE.RingGeometry(a*b.r,c*b.r,96),new THREE.MeshBasi
 if(b.d){b.line=circle(b.d,'#8fb0ff');orbits.push(b.line);(b.p?b.p.g:scene).add(b.line)}
 b.tag=document.createElement('div');b.tag.className='tag3';b.tag.textContent=b.n;document.body.append(b.tag);
 }
+const PETA={sun:'sun',mer:'mercury',ven:'venus',ear:'earth',moon:'moon',mar:'mars',jup:'jupiter',sat:'saturn',ura:'uranus',nep:'neptune'};
+const muat=(n,fn)=>new THREE.TextureLoader().load('assets/tekstur/'+n+'.jpg',t=>{t.anisotropy=4;fn(t);dirty=true});
+for(const b of all){
+if(PETA[b.k])muat(PETA[b.k],t=>b.mesh.material.map=t);
+if(b.clouds)muat('earth_clouds',t=>{const m=b.clouds.material;m.map=null;m.alphaMap=t;m.needsUpdate=true});
+}
 const gc=document.createElement('canvas');gc.width=gc.height=128;
 {const q=gc.getContext('2d'),r=q.createRadialGradient(64,64,20,64,64,64);r.addColorStop(0,'#ffc14dcc');r.addColorStop(.4,'#ff8a1f44');r.addColorStop(1,'#ff700000');q.fillStyle=r;q.fillRect(0,0,128,128)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.setScalar(170);scene.add(glow);
@@ -171,6 +177,7 @@ $('#body').innerHTML=tab?'<ul>'+sel.f.map(f=>`<li>${f}</li>`).join('')+'</ul>':'
 
 function pick(b){follow=b;sel=b.i?b:null;want=b.r*(b.ring?14:8)/Math.min(1,W/H*1.6);$('#list').hidden=true;info();dirty=true}
 menu.forEach(b=>{const e=document.createElement('button');e.textContent=b.n;e.onclick=()=>pick(b);$('#list').append(e)});
+$('#list').insertAdjacentHTML('beforeend','<small>Peta: Solar System Scope, CC BY 4.0</small>');
 const zoomBy=f=>{const min=follow?follow.r*2.5:20;want=Math.max(min,Math.min(home()*2,want/f));dirty=true};
 $('#menu').onclick=()=>$('#list').hidden=!$('#list').hidden;
 $$('[data-z]').forEach(b=>b.onclick=()=>zoomBy(+b.dataset.z));
