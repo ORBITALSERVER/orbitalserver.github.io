@@ -131,7 +131,7 @@ const gc=document.createElement('canvas');gc.width=gc.height=128;
 {const q=gc.getContext('2d'),r=q.createRadialGradient(64,64,20,64,64,64);r.addColorStop(0,'#ffc14dcc');r.addColorStop(.4,'#ff8a1f44');r.addColorStop(1,'#ff700000');q.fillStyle=r;q.fillRect(0,0,128,128)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.setScalar(170);scene.add(glow);
 function cloud(n,fn,col,size){const p=[];for(let i=0;i<n;i++)p.push(fn(i));const m=new THREE.Points(new THREE.BufferGeometry().setFromPoints(p),new THREE.PointsMaterial({color:col,size,sizeAttenuation:false}));scene.add(m);return m}
-cloud(1400,i=>{const a=R(TAU),y=i<600?R(.12,-.12):R(1,-1),s=Math.sqrt(1-y*y),v=new V(Math.cos(a)*s,y,Math.sin(a)*s);if(i<600)v.applyAxisAngle(new V(1,0,0),1);return v.multiplyScalar(12000)},'#c8d7ff',1.6);
+cloud(1400,i=>{const a=R(TAU),y=i<600?R(.12,-.12):R(1,-1),s=Math.sqrt(1-y*y),v=new V(Math.cos(a)*s,y,Math.sin(a)*s);if(i<600)v.applyAxisAngle(new V(1,0,0),-.45);return v.multiplyScalar(12000)},'#c8d7ff',1.6);
 const belt=cloud(900,()=>{const d=R(265,225),a=R(TAU);return new V(Math.cos(a)*d,R(5,-5),Math.sin(a)*d)},'#a79c8c',2);
 
 function resize(){W=innerWidth;H=innerHeight;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();dirty=true}
@@ -206,5 +206,6 @@ cv.onwheel=e=>zoomBy(e.deltaY<0?1.15:.87);
 addEventListener('resize',resize);
 resize();dist=want=home();marks();requestAnimationFrame(frame);
 </script>
+<script src="galaksi.js?v=1"></script>
 </body>
 </html>
