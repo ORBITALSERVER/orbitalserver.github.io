@@ -17,7 +17,7 @@ const PROJECTS = [
     ringkas: "Jelajahi tata surya interaktif di HP.",
     deskripsi: "Simulasi planet dan bulan dalam Bahasa Indonesia.",
     fungsi: ["Geser dan cubit untuk zoom", "Atur kecepatan orbit", "Baca info planet"],
-    status: "Aktif", pengembang: "ORBITAL SERVER", link: "tatasurya3d.html?v=5",
+    status: "Aktif", pengembang: "ORBITAL SERVER", link: "tatasurya3d.html?v=6",
     featured: true, tanggal: "2026-12-30" },
   // Belum ada proyek yang dipublikasikan. Contoh format satu proyek (hapus tanda // untuk memakai):
   // {
