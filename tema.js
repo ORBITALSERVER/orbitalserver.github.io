@@ -31,3 +31,15 @@
   });
   setInterval(pasang, 60000);
 })();
+
+// Warna bar browser mengikuti tema
+(function () {
+  var WARNA = { pagi: "#0e1d15", siang: "#1f1208", sore: "#1c1709", malam: "#08080a" };
+  var root = document.documentElement;
+  var meta = document.createElement("meta");
+  meta.name = "theme-color";
+  document.head.appendChild(meta);
+  function ikut() { meta.content = WARNA[root.getAttribute("data-tema")] || WARNA.pagi; }
+  new MutationObserver(ikut).observe(root, { attributes: true, attributeFilter: ["data-tema"] });
+  ikut();
+})();

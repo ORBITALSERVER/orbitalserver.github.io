@@ -13,6 +13,12 @@ const CATEGORIES = [
 
 // Tambah proyek baru di sini. Hanya isi data yang benar-benar ada.
 const PROJECTS = [
+  { id: "tata-surya", nama: "Tata Surya Mini", kategori: "lainnya",
+    ringkas: "Jelajahi tata surya interaktif di HP.",
+    deskripsi: "Simulasi planet dan bulan dalam Bahasa Indonesia.",
+    fungsi: ["Geser dan cubit untuk zoom", "Atur kecepatan orbit", "Baca info planet"],
+    status: "Aktif", pengembang: "ORBITAL SERVER", link: "tatasurya.html",
+    featured: true, tanggal: "2026-12-30" },
   // Belum ada proyek yang dipublikasikan. Contoh format satu proyek (hapus tanda // untuk memakai):
   // {
   //   id: "nama-proyek", nama: "Nama Proyek", kategori: "tools",
@@ -77,6 +83,7 @@ function renderProfile(p) {
     '<dl class="meta"><div><dt>Status</dt><dd class="ok">' + esc(p.status) + "</dd></div>" +
     "<div><dt>Pengembang</dt><dd>" + esc(p.pengembang) + "</dd></div>" +
     '<div><dt>Rating</dt><dd><span class="stars" aria-hidden="true">&#9734;&#9734;&#9734;&#9734;&#9734;</span> segera hadir</dd></div></dl>' +
+    (p.link ? '<a class="btn" href="' + p.link + '">Buka simulasi</a> ' : "") +
     '<a class="btn btn-solid js-discord" href="#" target="_blank" rel="noopener">Join Discord untuk resource</a>';
   setupDiscord();
 }
