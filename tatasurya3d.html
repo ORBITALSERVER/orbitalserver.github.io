@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tata Surya 3D</title>
+<style>
+:root{--ink:#e9eefb;--dim:#93a0bd;--brass:#e8b660;--glass:rgba(16,24,48,.78);--edge:rgba(147,170,220,.25);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#050814;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:10px;min-height:38px;padding:0 11px}
+button[aria-pressed=true],button[aria-selected=true]{border-color:var(--brass);color:var(--brass)}
+.box{position:fixed;background:var(--glass);border:1px solid var(--edge);border-radius:14px}
+#menu{position:fixed;left:8px;top:calc(8px + env(safe-area-inset-top))}
+#list{left:8px;top:calc(54px + env(safe-area-inset-top));max-height:calc(100% - 200px);overflow:auto;padding:6px;display:grid;gap:4px}
+#zoom{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));display:grid;gap:6px}
+#zoom button{width:40px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--glass)}
+#date{width:100%;text-align:center;font:17px Georgia,serif;color:var(--brass)}
+#info{left:8px;right:8px;bottom:calc(132px + env(safe-area-inset-bottom));max-width:430px;max-height:42%;margin-left:auto;overflow:auto;padding:12px}
+#info h2{font:24px Georgia,serif}
+#info header,#tabs{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+#info header button{margin-left:auto}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+dt{color:var(--dim)}
+ul{padding-left:18px}
+[hidden]{display:none!important}
+#menu,#list,#zoom,#bar,#info{z-index:2}
+.tag3{position:fixed;left:0;top:0;font-size:12px;pointer-events:none;text-shadow:0 1px 3px #000;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="c" style="position:fixed;inset:0" aria-label="Peta tata surya"></canvas>
+<button id="menu">☰ Planet</button>
+<nav id="list" class="box" hidden></nav>
+<div id="zoom"><button data-z="1.5" aria-label="Perbesar">+</button><button data-z="0.67" aria-label="Perkecil">−</button><button id="all" aria-label="Lihat semua">⌂</button></div>
+<section id="info" class="box" hidden>
+<header><h2 id="nm"></h2><button id="x" aria-label="Tutup">✕</button></header>
+<div id="tabs"><button data-t="0">Ringkasan</button><button data-t="1">Struktur &amp; Fakta Unik</button></div>
+<div id="body"></div>
+</section>
+<div id="bar">
+<div id="date"></div>
+<button id="play">Jeda</button>
+<button data-s="1">1x</button><button data-s="5">5x</button><button data-s="20">20x</button>
+<button data-o="orbit" aria-pressed="true">Orbit</button><button data-o="label" aria-pressed="true">Label</button><button data-o="ast" aria-pressed="true">Asteroid</button>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),cv=$('#c'),TAU=Math.PI*2;
+let seed=7;const R=(a=1,b=0)=>b+(seed=seed*16807%2147483647)/2147483647*(a-b);
+
+/* tekstur 512x256, dibuat sekali saja */
+function tex(base,draw){const c=document.createElement('canvas');c.width=512;c.height=256;const t=c.getContext('2d');t.fillStyle=base;t.fillRect(0,0,512,256);draw&&draw(t);return c}
+function oval(t,x,y,rx,ry,col,a=0){t.fillStyle=col;for(const o of[-512,0,512]){t.beginPath();t.ellipse(x+o,y,rx,ry,a,0,TAU);t.fill()}}
+const spots=(t,n,col,min,max,flat=1)=>{for(let i=0;i<n;i++){const r=R(max,min);oval(t,R(512),R(256),r,r*flat,col)}};
+const bands=(t,list)=>list.forEach(([y,h,col])=>{t.fillStyle=col;t.beginPath();t.moveTo(0,y);for(let x=0;x<=512;x+=16)t.lineTo(x,y+Math.sin(x*TAU/128+y)*3);for(let x=512;x>=0;x-=16)t.lineTo(x,y+h+Math.sin(x*TAU/256+y)*3);t.fill()});
+const craters=(t,n)=>{for(let i=0;i<n;i++){const x=R(512),y=R(256),r=R(9,2);oval(t,x,y,r,r,'#0004');oval(t,x+1,y+1,r*.6,r*.6,'#fff2')}};
+
+const T={
+sun:tex('#ffb21f',t=>{spots(t,500,'#ffd45a55',3,12);spots(t,200,'#f2780044',3,10);[[100,110],[125,122],[350,150],[430,90]].forEach(([x,y])=>{oval(t,x,y,11,8,'#c2550099');oval(t,x,y,5,4,'#4a1800')})}),
+mer:tex('#8d8a86',t=>{spots(t,90,'#6f6c6955',6,24);craters(t,110);oval(t,150,90,40,36,'#b7a998');oval(t,150,90,30,27,'#9b9086');oval(t,150,90,7,7,'#6d655e')}),
+ven:tex('#d9a94e',t=>{for(let i=0;i<60;i++)oval(t,R(512),R(256),R(90,30),R(9,3),i%2?'#f6d88a66':'#b9822f55')}),
+ear:tex('#1d5fa8',t=>{[[90,75,45,30],[130,160,24,46],[265,70,34,20],[275,135,32,42],[350,75,75,34],[420,175,28,18]].forEach(([x,y,a,b])=>{for(let i=0;i<14;i++)oval(t,x+R(a,-a)*.8,y+R(b,-b)*.8,R(a,8)*.55,R(b,7)*.5,i%4?'#3d8a4a':'#8a8a4c')});oval(t,256,4,300,16,'#f4f8ff');oval(t,256,252,300,18,'#f4f8ff')}),
+cloud:tex('#0000',t=>{for(let i=0;i<70;i++)oval(t,R(512),R(230,26),R(45,10),R(7,2),'#ffffff55')}),
+moon:tex('#a9a9a6',t=>{spots(t,14,'#73737699',14,40,.7);craters(t,90)}),
+mar:tex('#b4532c',t=>{spots(t,60,'#8a3b2266',8,34,.6);craters(t,35);t.strokeStyle='#5c2315';t.lineWidth=6;t.beginPath();t.moveTo(150,138);t.bezierCurveTo(200,125,240,158,320,140);t.stroke();t.lineWidth=2;t.beginPath();t.moveTo(195,137);t.lineTo(235,128);t.lineTo(270,140);t.stroke();oval(t,256,2,300,17,'#fbf4ee');oval(t,256,254,300,13,'#fbf4ee')}),
+jup:tex('#d8c3a0',t=>{bands(t,[[18,22,'#9c7a5c'],[55,14,'#efe3cc'],[80,26,'#a8683f'],[118,16,'#f3e9d6'],[150,24,'#b47a4e'],[190,12,'#e9d8ba'],[215,24,'#8f7460']]);oval(t,170,170,40,23,'#e7c6a4');oval(t,170,170,32,17,'#b4432a')}),
+sat:tex('#dcc48d',t=>bands(t,[[20,30,'#a9925f'],[70,14,'#eeddae'],[100,20,'#c4a56b'],[140,30,'#e9d29a'],[190,18,'#b89a66'],[225,25,'#948258']])),
+ura:tex('#9fdbe0',t=>bands(t,[[40,20,'#b4e7e955'],[120,30,'#8accd655'],[200,18,'#b4e7e955']])),
+nep:tex('#2f55c4',t=>{bands(t,[[50,18,'#2445a8'],[175,26,'#27479f']]);oval(t,200,150,36,20,'#172a6b');oval(t,215,125,30,4,'#dce8ff99')}),
+io:tex('#e3c84f',t=>spots(t,45,'#a3501f',4,16)),
+eu:tex('#dcd3c0',t=>{t.strokeStyle='#8a5a40';t.lineWidth=3;for(let i=0;i<24;i++){t.beginPath();t.moveTo(R(512),R(256));t.quadraticCurveTo(R(512),R(256),R(512),R(256));t.stroke()}}),
+gan:tex('#8f857a',t=>{spots(t,30,'#5f574f',10,35);craters(t,40)}),
+cal:tex('#55493f',t=>spots(t,160,'#b5a99a66',2,7)),
+tit:tex('#d29a45',t=>bands(t,[[60,40,'#b9803566'],[160,30,'#e8b76855']]))
+};
+
+/* nama,tekstur,radius,orbit,periode(hari),bujur J2000,info[jarak,diameter,massa,suhu,hari,tahun],fakta */
+const P=(n,k,r,d,per,L,i,f,x={})=>({n,k,r,d,per,L,i,f,x:0,y:0,...x});
+const B=[
+P('Matahari','sun',36,0,1,0,['Pusat tata surya','1.392.700 km','1,99×10³⁰ kg','±5.500 °C (permukaan)','Rotasi 25–35 hari','±230 juta tahun mengitari galaksi'],['Lapisan: inti, zona radiasi, zona konveksi, fotosfer, korona.','Memuat sekitar 99,8% massa tata surya.','Bintik matahari tampak gelap karena lebih dingin dari sekitarnya.']),
+P('Merkurius','mer',5,70,87.97,252.25,['57,9 juta km','4.879 km','3,30×10²³ kg','−180 s.d. 430 °C','58,6 hari (rotasi)','88 hari'],['Inti besinya sangat besar.','Cekungan Caloris lebarnya sekitar 1.550 km.','Hampir tanpa atmosfer.']),
+P('Venus','ven',8,105,224.7,181.98,['108,2 juta km','12.104 km','4,87×10²⁴ kg','±464 °C','243 hari, arah terbalik','225 hari'],['Atmosfer tebal karbon dioksida dengan awan asam sulfat.','Planet terpanas karena efek rumah kaca.','Satu rotasi lebih lama daripada satu tahunnya.']),
+P('Bumi','ear',9,145,365.26,100.46,['149,6 juta km','12.756 km','5,97×10²⁴ kg','±15 °C rata-rata','23 jam 56 menit','365,25 hari'],['Lapisan: kerak, mantel, inti luar cair, inti dalam padat.','Sekitar 71% permukaannya tertutup air.','Satu-satunya tempat yang diketahui memiliki kehidupan.'],{cl:'cloud'}),
+P('Mars','mar',6.5,190,686.98,355.45,['227,9 juta km','6.792 km','6,42×10²³ kg','±−63 °C rata-rata','24 jam 37 menit','687 hari'],['Warna merah berasal dari besi oksida.','Valles Marineris panjangnya sekitar 4.000 km.','Tudung kutub berisi es air dan es karbon dioksida.']),
+P('Jupiter','jup',22,330,4332.6,34.4,['778,5 juta km','142.984 km','1,90×10²⁷ kg','±−110 °C','9 jam 56 menit','11,9 tahun'],['Raksasa gas, sebagian besar hidrogen dan helium.','Bintik Merah Raksasa adalah badai yang lebih besar dari Bumi.','Empat bulan Galilean ditemukan pada 1610.']),
+P('Saturnus','sat',19,440,10759,49.94,['1,43 miliar km','120.536 km','5,68×10²⁶ kg','±−140 °C','±10 jam 33 menit','29,4 tahun'],['Cincinnya tersusun dari bongkahan es dan batu.','Celah Cassini memisahkan cincin A dan B.','Kepadatan rata-ratanya lebih rendah daripada air.'],{ring:1}),
+P('Uranus','ura',13,530,30688,313.23,['2,87 miliar km','51.118 km','8,68×10²⁵ kg','±−195 °C','17 jam 14 menit, terbalik','84 tahun'],['Raksasa es: air, amonia, dan metana.','Sumbunya miring sekitar 98°.','Metana memberi warna biru pucat.'],{ring:2}),
+P('Neptunus','nep',12,610,60182,304.88,['4,50 miliar km','49.528 km','1,02×10²⁶ kg','±−200 °C','16 jam 6 menit','165 tahun'],['Angin bisa melebihi 2.000 km/jam.','Bintik Gelap Besar terlihat oleh Voyager 2 (1989), lalu hilang.','Ditemukan lewat perhitungan matematika pada 1846.'])
+];
+const M=(n,k,r,d,per,p)=>({n,k,r,d,per,L:R(360),p:B.find(b=>b.n===p),x:0,y:0});
+const moon=Object.assign(M('Bulan','moon',2.8,19,27.3,'Bumi'),{i:['384.400 km dari Bumi','3.475 km','7,35×10²² kg','−173 s.d. 127 °C','27,3 hari','27,3 hari mengitari Bumi'],f:['Rotasinya terkunci: sisi yang sama selalu menghadap Bumi.','Gravitasinya memicu pasang surut laut.','Kemungkinan terbentuk dari tabrakan besar dengan Bumi muda.']});
+const moons=[moon,M('Io','io',2.6,30,1.77,'Jupiter'),M('Europa','eu',2.3,36,3.55,'Jupiter'),M('Ganymede','gan',3.6,43,7.15,'Jupiter'),M('Callisto','cal',3.3,52,16.7,'Jupiter'),M('Titan','tit',3.6,52,15.9,'Saturnus')];
+const all=[...B,...moons],menu=[...B.slice(0,4),moon,...B.slice(4)];
+const ast=Array.from({length:380},()=>{const d=R(265,225);return{d,a:R(TAU),w:TAU/(1500+(d-225)*14),s:R(1.6,.6)}});
+
+let W,H,play=true,speed=1,tab=0,sel=null,follow=null,dirty=true,until=0,last=0,th=.5,ph=1.05,dist,want;
+const o={orbit:1,label:1,ast:1},V=THREE.Vector3,target=new V(),goal=new V();
+let day=(Date.now()-Date.UTC(2000,0,1,12))/864e5,mday=day;
+const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'low-power'});
+ren.setPixelRatio(Math.min(devicePixelRatio||1,1.75));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.5,30000);
+scene.background=new THREE.Color('#050814');
+scene.add(new THREE.PointLight('#fff4e0',1.5),new THREE.AmbientLight('#8090c0',.22));
+const tx=k=>{const t=new THREE.CanvasTexture(T[k]);t.anisotropy=4;return t};
+const ball=new THREE.SphereGeometry(1,48,32);
+const home=()=>630/(Math.tan(25*Math.PI/180)*Math.min(1,W/H));
+const circle=(r,col)=>{const p=[];for(let i=0;i<180;i++)p.push(new V(Math.cos(i/180*TAU)*r,0,Math.sin(i/180*TAU)*r));return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.3}))};
+const orbits=[];
+for(const b of all){
+const sun=b.k==='sun';
+b.g=new THREE.Group();b.tilt=new THREE.Group();b.g.add(b.tilt);scene.add(b.g);
+b.mesh=new THREE.Mesh(ball,sun?new THREE.MeshBasicMaterial({map:tx(b.k)}):new THREE.MeshLambertMaterial({map:tx(b.k)}));
+b.mesh.scale.setScalar(b.r);b.tilt.add(b.mesh);
+if(b.cl){b.clouds=new THREE.Mesh(ball,new THREE.MeshLambertMaterial({map:tx(b.cl),transparent:true,depthWrite:false}));b.clouds.scale.setScalar(1.02);b.mesh.add(b.clouds)}
+if(b.ring){b.tilt.rotation.z=b.ring===1?.47:1.71;
+for(const[a,c,col,op]of b.ring===1?[[1.24,1.53,'#b9a67f',.3],[1.53,1.95,'#e8d3a0',.9],[2.03,2.27,'#cdb98c',.65]]:[[1.78,1.84,'#bfe8ee',.6]]){
+const m=new THREE.Mesh(new THREE.RingGeometry(a*b.r,c*b.r,96),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;b.tilt.add(m)}}
+if(b.d){b.line=circle(b.d,'#8fb0ff');orbits.push(b.line);(b.p?b.p.g:scene).add(b.line)}
+b.tag=document.createElement('div');b.tag.className='tag3';b.tag.textContent=b.n;document.body.append(b.tag);
+}
+const gc=document.createElement('canvas');gc.width=gc.height=128;
+{const q=gc.getContext('2d'),r=q.createRadialGradient(64,64,20,64,64,64);r.addColorStop(0,'#ffc14dcc');r.addColorStop(.4,'#ff8a1f44');r.addColorStop(1,'#ff700000');q.fillStyle=r;q.fillRect(0,0,128,128)}
+const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.setScalar(170);scene.add(glow);
+function cloud(n,fn,col,size){const p=[];for(let i=0;i<n;i++)p.push(fn(i));const m=new THREE.Points(new THREE.BufferGeometry().setFromPoints(p),new THREE.PointsMaterial({color:col,size,sizeAttenuation:false}));scene.add(m);return m}
+cloud(1400,i=>{const a=R(TAU),y=i<600?R(.12,-.12):R(1,-1),s=Math.sqrt(1-y*y),v=new V(Math.cos(a)*s,y,Math.sin(a)*s);if(i<600)v.applyAxisAngle(new V(1,0,0),1);return v.multiplyScalar(12000)},'#c8d7ff',1.6);
+const belt=cloud(900,()=>{const d=R(265,225),a=R(TAU);return new V(Math.cos(a)*d,R(5,-5),Math.sin(a)*d)},'#a79c8c',2);
+
+function resize(){W=innerWidth;H=innerHeight;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();dirty=true}
+const tmp=new V();
+function frame(now){
+requestAnimationFrame(frame);
+const dt=Math.min((now-last)/1000,.05);last=now;
+if(dirty){until=now+1500;dirty=false}
+if(!play&&now>until)return;
+if(play){day+=dt*speed;mday+=dt*Math.min(speed,5);belt.rotation.y+=dt*speed*TAU/1800}
+for(const b of all){
+const a=(b.L+360*(b.p?mday:day)/b.per)*Math.PI/180;
+b.x=Math.cos(a)*b.d;b.y=-Math.sin(a)*b.d;
+b.g.position.set((b.p?b.p.g.position.x:0)+b.x,0,(b.p?b.p.g.position.z:0)+b.y);
+if(play){b.mesh.rotation.y+=dt*(b.k==='ven'?-.1:.25);if(b.clouds)b.clouds.rotation.y+=dt*.08}
+}
+const k=1-Math.exp(-dt*6);
+target.lerp(follow?follow.g.position:goal,k);dist+=(want-dist)*k;
+cam.position.set(Math.sin(ph)*Math.sin(th),Math.cos(ph),Math.sin(ph)*Math.cos(th)).multiplyScalar(dist).add(target);
+cam.lookAt(target);cam.updateMatrixWorld();
+const f=H/2/Math.tan(25*Math.PI/180);
+for(const m of orbits)m.visible=!!o.orbit;
+belt.visible=!!o.ast;
+for(const b of all){
+const d=cam.position.distanceTo(b.g.position),px=b.r*f/d;
+b.tilt.scale.setScalar(Math.max(1,(b.p?1:2.5)/px));
+tmp.copy(b.g.position).project(cam);
+b.sx=(tmp.x+1)*W/2;b.sy=(1-tmp.y)*H/2;b.sr=Math.max(px,2.5);
+const near=!b.p||b.d*f/d>30,front=tmp.z<1;
+if(!near)b.sr=0;if(!front)b.sr=0;
+b.tag.hidden=!(o.label&&near&&front);
+b.tag.style.transform=`translate(${b.sx}px,${b.sy+b.sr*(b.ring?1.5:1)+3}px) translateX(-50%)`;
+}
+ren.render(scene,cam);
+$('#date').textContent=new Date(Date.UTC(2000,0,1,12)+day*864e5).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+}
+function info(){
+$('#info').hidden=!sel;if(!sel)return;$('#nm').textContent=sel.n;
+$$('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.t===tab));
+const L=[sel===moon?'Jarak':'Jarak dari Matahari','Diameter','Massa','Suhu','Lama hari','Lama tahun'];
+$('#body').innerHTML=tab?'<ul>'+sel.f.map(f=>`<li>${f}</li>`).join('')+'</ul>':'<dl>'+sel.i.map((v,i)=>`<dt>${L[i]}</dt><dd>${v}</dd>`).join('')+'</dl>';
+}
+
+function pick(b){follow=b;sel=b.i?b:null;want=b.r*(b.ring?14:8)/Math.min(1,W/H*1.6);$('#list').hidden=true;info();dirty=true}
+menu.forEach(b=>{const e=document.createElement('button');e.textContent=b.n;e.onclick=()=>pick(b);$('#list').append(e)});
+const zoomBy=f=>{const min=follow?follow.r*2.5:20;want=Math.max(min,Math.min(home()*2,want/f));dirty=true};
+$('#menu').onclick=()=>$('#list').hidden=!$('#list').hidden;
+$$('[data-z]').forEach(b=>b.onclick=()=>zoomBy(+b.dataset.z));
+$('#all').onclick=()=>{follow=sel=null;goal.set(0,0,0);want=home();th=.5;ph=1.05;info();dirty=true};
+$('#x').onclick=()=>{sel=null;info()};
+$$('#tabs button').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;info()});
+const marks=()=>{$$('[data-s]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===speed));$('#play').textContent=play?'Jeda':'Putar'};
+$('#play').onclick=()=>{play=!play;marks()};
+$$('[data-s]').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;marks()});
+$$('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;o[k]^=1;b.setAttribute('aria-pressed',!!o[k]);dirty=true});
+
+
+const pts=new Map();let moved=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);moved=pts.size?99:0;pts.set(e.pointerId,[e.clientX,e.clientY])};
+cv.onpointermove=e=>{
+const p=pts.get(e.pointerId);if(!p)return;const n=[e.clientX,e.clientY],dx=n[0]-p[0],dy=n[1]-p[1];
+if(pts.size===1){moved+=Math.hypot(dx,dy);th-=dx*.006;ph=Math.max(.05,Math.min(3.09,ph-dy*.006))}
+else if(pts.size===2){const q=[...pts].find(v=>v[0]!==e.pointerId)[1],a=Math.hypot(p[0]-q[0],p[1]-q[1]),b=Math.hypot(n[0]-q[0],n[1]-q[1]);if(a>0&&b>0)zoomBy(b/a);
+if(follow){goal.copy(target);follow=null}
+const s=dist/H*.47;goal.addScaledVector(tmp.setFromMatrixColumn(cam.matrix,0),-dx*s).addScaledVector(tmp.setFromMatrixColumn(cam.matrix,1),dy*s)}
+pts.set(e.pointerId,n);dirty=true};
+cv.onpointerup=e=>{pts.delete(e.pointerId);if(pts.size||moved>8)return;$('#list').hidden=true;
+let best=null,bd=1e9;for(const b of all){if(!b.sr)continue;const d=Math.hypot(b.sx-e.clientX,b.sy-e.clientY);if(d<Math.max(b.sr,22)&&d<bd){best=b;bd=d}}if(best)pick(best)};
+cv.onpointercancel=e=>pts.delete(e.pointerId);
+cv.onwheel=e=>zoomBy(e.deltaY<0?1.15:.87);
+addEventListener('resize',resize);
+resize();dist=want=home();marks();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
