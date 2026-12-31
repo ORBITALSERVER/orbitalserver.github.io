@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.orbitalserver.twa",
+        "sha256_cert_fingerprints": ["F2:B4:FE:27:0E:44:C9:37:BD:22:C3:4C:47:62:9D:30:1B:9D:E7:1A:2A:A5:75:90:34:3F:C0:58:44:5D:D8:B4"]
+      }
+    }]
